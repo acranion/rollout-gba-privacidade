@@ -1,0 +1,688 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://accounts.google.com/gsi/client; connect-src 'self' https://www.googleapis.com https://openidconnect.googleapis.com https://oauth2.googleapis.com https://accounts.google.com; frame-src https://accounts.google.com; img-src 'self' blob: data:; style-src 'self' 'unsafe-inline' https://accounts.google.com/gsi/style; font-src 'self'">
+<title>Rollout GBA · Painel</title>
+<link rel="icon" href="icone.png">
+<style>
+@font-face{font-family:Inter;src:url(fonts/Inter-Regular.woff2) format("woff2");font-weight:400}
+@font-face{font-family:Inter;src:url(fonts/Inter-SemiBold.woff2) format("woff2");font-weight:600}
+@font-face{font-family:Inter;src:url(fonts/Inter-Bold.woff2) format("woff2");font-weight:700}
+:root{--bg:#19191B;--panel:#202020;--card:#222225;--line:#2E2E34;--ink:#E6E6E8;--dim:#9A9AA3;--accent:#E5484D;--accent-ink:#fff;--ok:#34C77B;--warn:#E8C43C}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased}
+button,input,select{font:inherit;color:inherit}
+.wrap{max-width:1080px;margin:0 auto;padding:0 24px 64px}
+header.top{display:flex;align-items:center;gap:14px;padding:22px 0 18px;border-bottom:1px solid var(--line);margin-bottom:24px}
+header.top img{width:36px;height:36px}
+header.top .brand{font-weight:700;font-size:18px;letter-spacing:-.01em}
+header.top .brand span{color:var(--dim);font-weight:400}
+header.top .sp{flex:1}
+header.top .acct{color:var(--dim);font-size:13px}
+nav.tabs{display:flex;gap:4px;margin-bottom:24px;background:var(--panel);padding:4px;border-radius:12px;width:max-content;max-width:100%;overflow:auto}
+nav.tabs button{background:none;border:0;padding:8px 18px;border-radius:9px;cursor:pointer;color:var(--dim);font-weight:600}
+nav.tabs button.on{background:var(--card);color:var(--ink);box-shadow:inset 0 0 0 1px var(--line)}
+.btn{display:inline-flex;align-items:center;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 14px;cursor:pointer;font-weight:600;white-space:nowrap}
+.btn:hover{border-color:#44444c}
+.btn.main{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.btn.main:hover{filter:brightness(1.08)}
+.btn.ghost{background:none;border-color:transparent;color:var(--dim)}
+.btn.ghost:hover{color:var(--ink);border-color:var(--line)}
+.btn.danger{color:#F07A7E}
+.btn:disabled{opacity:.5;cursor:default}
+.btn.sm{padding:5px 10px;font-size:13px;border-radius:8px}
+h1{font-size:26px;letter-spacing:-.02em;margin:0 0 4px}
+h2{font-size:18px;margin:0}
+.dim{color:var(--dim)}
+.row{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.head{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;margin-bottom:18px;flex-wrap:wrap}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px 16px 4px 16px;padding:16px}
+.prof{display:flex;flex-direction:column;gap:12px}
+.prof .who{display:flex;align-items:center;gap:12px}
+.prof .who b{font-size:17px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.prof .acts{display:flex;gap:6px;flex-wrap:wrap}
+canvas.av{image-rendering:pixelated;border-radius:12px 12px 3px 12px;flex:none}
+.empty{border:1px dashed var(--line);border-radius:16px;padding:40px;text-align:center;color:var(--dim)}
+.hero{max-width:520px;margin:12vh auto 0;text-align:center}
+.hero img{width:72px;height:72px;margin-bottom:16px}
+.hero p{color:var(--dim)}
+table{width:100%;border-collapse:collapse}
+th{text-align:left;color:var(--dim);font-weight:600;font-size:12px;text-transform:uppercase;letter-spacing:.06em;padding:8px 10px;border-bottom:1px solid var(--line)}
+td{padding:10px;border-bottom:1px solid var(--line);vertical-align:middle}
+tr:last-child td{border-bottom:0}
+.tbl{background:var(--panel);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.slots{display:flex;gap:6px}
+.slot{width:60px;height:40px;border-radius:6px;background:var(--card);border:1px solid var(--line);display:flex;align-items:center;justify-content:center;font-size:11px;color:var(--dim);overflow:hidden}
+.slot img{width:100%;height:100%;object-fit:cover;image-rendering:pixelated}
+.pill{display:inline-block;font-size:12px;padding:2px 8px;border-radius:99px;background:var(--card);border:1px solid var(--line);color:var(--dim)}
+.pill.live{color:var(--warn);border-color:#5a4c1a}
+select{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 12px}
+input[type=text]{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 12px;width:100%}
+input[type=text]:focus,select:focus{outline:2px solid var(--accent);outline-offset:1px}
+.drop{border:1.5px dashed var(--line);border-radius:16px;padding:22px;text-align:center;color:var(--dim);margin-bottom:16px}
+.drop.on{border-color:var(--accent);color:var(--ink);background:#2a1d1e}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:#19191B;padding:10px 16px;border-radius:12px;font-weight:600;box-shadow:0 8px 30px #0008;max-width:90vw;z-index:50}
+.toast.err{background:var(--accent);color:#fff}
+dialog{background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:18px 18px 5px 18px;padding:22px;width:min(520px,92vw);box-shadow:0 20px 60px #000a}
+dialog::backdrop{background:#0009}
+dialog h2{margin-bottom:14px}
+dialog .foot{display:flex;justify-content:flex-end;gap:8px;margin-top:20px}
+.avpick{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin:10px 0 14px}
+.avpick button,.colpick button{background:var(--card);border:2px solid transparent;border-radius:12px 12px 3px 12px;padding:4px;cursor:pointer;display:flex;justify-content:center}
+.avpick button.on{border-color:var(--ink)}
+.colpick{display:flex;gap:8px;flex-wrap:wrap}
+.colpick button{width:34px;height:34px;border-radius:99px;padding:0}
+.colpick button.on{border-color:var(--ink);box-shadow:inset 0 0 0 3px var(--panel)}
+.set{display:grid;grid-template-columns:1fr auto;gap:10px 16px;align-items:center}
+.set label{color:var(--ink)}
+.sw{appearance:none;width:42px;height:24px;border-radius:99px;background:var(--line);position:relative;cursor:pointer;margin:0}
+.sw:checked{background:var(--accent)}
+.sw::after{content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:99px;background:#fff;transition:left .15s}
+.sw:checked::after{left:21px}
+.list li{padding:8px 0;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;gap:10px;align-items:center}
+.list{list-style:none;margin:0;padding:0;max-height:50vh;overflow:auto}
+.note{font-size:13px;color:var(--dim);margin-top:10px}
+.spin{display:inline-block;width:14px;height:14px;border:2px solid var(--line);border-top-color:var(--ink);border-radius:99px;animation:sp .8s linear infinite;vertical-align:-2px}
+@keyframes sp{to{transform:rotate(360deg)}}
+.hide{display:none!important}
+@media (max-width:640px){.wrap{padding:0 14px 48px}td.opt,th.opt{display:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <img src="icone.png" alt="">
+    <div class="brand">Rollout GBA <span>· Painel</span></div>
+    <div class="sp"></div>
+    <div class="acct" id="acct"></div>
+    <button class="btn ghost sm hide" id="logout">Sair</button>
+  </header>
+
+  <section id="login" class="hero">
+    <img src="icone.png" alt="">
+    <h1>Perfis, saves e jogos num lugar só</h1>
+    <p>Entre com a mesma conta Google conectada na TV e no celular. O painel mexe na pasta <b>Rollout GBA</b> do seu Drive, e os aparelhos pegam as mudanças quando abrem o app.</p>
+    <p><button class="btn main" id="loginBtn">Entrar com Google</button></p>
+    <p class="note">O painel só enxerga os arquivos criados pelo Rollout GBA. Nada sai do seu Drive.</p>
+  </section>
+
+  <section id="app" class="hide">
+    <nav class="tabs" id="tabs">
+      <button data-tab="perfis" class="on">Perfis</button>
+      <button data-tab="saves">Saves</button>
+      <button data-tab="jogos">Jogos</button>
+    </nav>
+
+    <div id="tab-perfis">
+      <div class="head">
+        <div><h1>Perfis</h1><div class="dim">Iguais na TV e no celular. Criar, renomear e apagar é só aqui.</div></div>
+        <button class="btn main" id="newProfile">+ Novo perfil</button>
+      </div>
+      <div class="grid" id="profiles"></div>
+    </div>
+
+    <div id="tab-saves" class="hide">
+      <div class="head">
+        <div><h1>Saves</h1><div class="dim">Save do jogo e save states de cada perfil.</div></div>
+        <div class="row"><select id="saveProfile" aria-label="Perfil"></select></div>
+      </div>
+      <div id="saves"></div>
+      <p class="note">Trocar um save aqui não apaga nada no aparelho: antes de usar o save novo, ele guarda uma cópia do antigo. Se o mesmo jogo também mudou no aparelho, ele pergunta qual manter.</p>
+    </div>
+
+    <div id="tab-jogos" class="hide">
+      <div class="head">
+        <div><h1>Jogos</h1><div class="dim">A biblioteca de todos os aparelhos. Os saves ficam nos perfis.</div></div>
+        <label class="btn main">Enviar ROMs<input type="file" id="romFiles" multiple accept=".gba,.gb,.gbc" hidden></label>
+      </div>
+      <div class="drop" id="drop">Arraste as ROMs aqui (.gba, .gb, .gbc)</div>
+      <div id="roms"></div>
+    </div>
+  </section>
+</div>
+
+<dialog id="dlg"></dialog>
+<input type="file" id="pick" hidden>
+
+<script>
+'use strict';
+/* ================== configuração ================== */
+const CLIENT_ID = 'COLE_AQUI_O_ID_DO_CLIENTE_WEB.apps.googleusercontent.com';
+const SCOPE = 'https://www.googleapis.com/auth/drive.file openid email';
+const API = 'https://www.googleapis.com/drive/v3';
+const UP = 'https://www.googleapis.com/upload/drive/v3';
+const FOLDER = 'application/vnd.google-apps.folder';
+const FIELDS = 'id,name,mimeType,modifiedTime,appProperties,md5Checksum,size';
+const LOCK_MS = 12 * 60000;
+const FORMAT = 'gba-lado-a-lado-saves';
+const COLORS = [[123,108,255],[255,138,61],[52,199,123],[64,170,255],[255,92,150],[232,196,60],[45,200,200],[190,190,200]];
+const AVATARS = ['gato','sapo','pinguim','capivara','coxinha','abacate','sushi','pastel','cartucho','controle','caneca','cacto'];
+const FILTERS = ['Nítido','Suave','Scanlines','Tela LCD'];
+const SCALES = ['Preencher','Inteira','Esticar'];
+const SPEEDS = [2,3,4,8];
+const DEFAULT_SETTINGS = {filter:0,colorFix:true,scale:1,rewind:true,speed:1,turbo:false,autoState:true,vibration:true,showFps:false};
+
+const $ = id => document.getElementById(id);
+const el = (tag, attrs = {}, ...kids) => {
+  const e = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs)) {
+    if (k === 'class') e.className = v;
+    else if (k.startsWith('on')) e.addEventListener(k.slice(2), v);
+    else if (v !== false && v != null) e.setAttribute(k, v === true ? '' : v);
+  }
+  for (const k of kids.flat()) if (k != null) e.append(k instanceof Node ? k : document.createTextNode(String(k)));
+  return e;
+};
+
+/* ================== avisos ================== */
+let toastTimer;
+function toast(msg, err = false) {
+  document.querySelectorAll('.toast').forEach(t => t.remove());
+  const t = el('div', {class: 'toast' + (err ? ' err' : ''), role: 'status'}, msg);
+  document.body.append(t);
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.remove(), err ? 6000 : 3000);
+}
+function fail(e) { console.error(e); toast(e && e.message ? e.message : 'Algo deu errado', true); }
+
+/* ================== login ================== */
+let token = null, tokenUntil = 0, tokenClient = null, pending = null;
+function ensureToken(interactive) {
+  if (token && Date.now() < tokenUntil - 60000) return Promise.resolve(token);
+  return new Promise((res, rej) => {
+    pending = {res, rej};
+    tokenClient.requestAccessToken({prompt: interactive ? 'select_account' : ''});
+  });
+}
+function initGsi() {
+  if (!window.google || !google.accounts) return setTimeout(initGsi, 200);
+  if (CLIENT_ID.startsWith('COLE_AQUI')) { $('loginBtn').disabled = true; $('loginBtn').textContent = 'Falta configurar o login'; return; }
+  tokenClient = google.accounts.oauth2.initTokenClient({
+    client_id: CLIENT_ID, scope: SCOPE,
+    callback: r => {
+      const p = pending; pending = null;
+      if (r.error || !r.access_token) return p && p.rej(new Error('Login cancelado'));
+      token = r.access_token; tokenUntil = Date.now() + (r.expires_in || 3600) * 1000;
+      p && p.res(token);
+    },
+    error_callback: e => { const p = pending; pending = null; p && p.rej(new Error(e && e.type === 'popup_closed' ? 'Login cancelado' : 'Não deu para entrar')); },
+  });
+}
+$('loginBtn').onclick = async () => {
+  try { await ensureToken(true); await start(); } catch (e) { fail(e); }
+};
+$('logout').onclick = () => {
+  if (token) google.accounts.oauth2.revoke(token, () => {});
+  token = null; location.reload();
+};
+
+/* ================== Drive ================== */
+async function api(url, opt = {}) {
+  const t = await ensureToken(false);
+  const r = await fetch(url, {...opt, headers: {...(opt.headers || {}), Authorization: 'Bearer ' + t}});
+  if (!r.ok) {
+    let msg = 'Drive respondeu ' + r.status;
+    try { const j = await r.json(); if (j.error && j.error.message) msg += ': ' + j.error.message; } catch (_) {}
+    const e = new Error(msg); e.status = r.status; throw e;
+  }
+  return r;
+}
+const q = s => s.replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+async function list(query) {
+  const out = []; let page = '';
+  do {
+    const u = `${API}/files?spaces=drive&pageSize=1000&fields=${encodeURIComponent('nextPageToken,files(' + FIELDS + ')')}&q=${encodeURIComponent(query)}` + (page ? '&pageToken=' + encodeURIComponent(page) : '');
+    const j = await (await api(u)).json();
+    out.push(...(j.files || [])); page = j.nextPageToken || '';
+  } while (page);
+  return out;
+}
+const children = id => list(`'${id}' in parents and trashed = false`);
+async function createFolder(name, parent, props) {
+  const r = await api(`${API}/files?fields=${FIELDS}`, {method: 'POST', headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify({name, mimeType: FOLDER, parents: [parent], appProperties: props})});
+  return r.json();
+}
+async function patchMeta(id, meta) {
+  return (await api(`${API}/files/${id}?fields=${FIELDS}`, {method: 'PATCH', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(meta)})).json();
+}
+const trash = id => patchMeta(id, {trashed: true});
+async function download(id) { return new Uint8Array(await (await api(`${API}/files/${id}?alt=media`)).arrayBuffer()); }
+/** Arquivo novo (id null) ou conteúdo novo para um que existe. Acima de 5 MB usa envio retomável. */
+async function upload(name, parent, data, id, props = {device: 'Painel'}) {
+  const meta = {name, appProperties: props};
+  if (!id) meta.parents = [parent];
+  const blob = data instanceof Blob ? data : new Blob([data]);
+  if (blob.size > 5 * 1024 * 1024) {
+    const s = await api(`${UP}/files${id ? '/' + id : ''}?uploadType=resumable&fields=${FIELDS}`, {method: id ? 'PATCH' : 'POST',
+      headers: {'Content-Type': 'application/json; charset=UTF-8', 'X-Upload-Content-Type': 'application/octet-stream', 'X-Upload-Content-Length': String(blob.size)},
+      body: JSON.stringify(meta)});
+    const loc = s.headers.get('Location');
+    if (!loc) throw new Error('O Drive não abriu o envio');
+    const r = await fetch(loc, {method: 'PUT', body: blob});
+    if (!r.ok) throw new Error('Envio falhou (' + r.status + ')');
+    return r.json();
+  }
+  const b = 'rollout' + Math.random().toString(36).slice(2);
+  const body = new Blob([`--${b}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n`, JSON.stringify(meta),
+    `\r\n--${b}\r\nContent-Type: application/octet-stream\r\n\r\n`, blob, `\r\n--${b}--\r\n`]);
+  const r = await api(`${UP}/files${id ? '/' + id : ''}?uploadType=multipart&fields=${FIELDS}`, {method: id ? 'PATCH' : 'POST',
+    headers: {'Content-Type': 'multipart/related; boundary=' + b}, body});
+  return r.json();
+}
+
+/* ================== estado ================== */
+const S = {root: null, romsFolder: null, profiles: [], roms: [], email: ''};
+/* profiles: {pid, folder, file (perfil.json F), data (json)} */
+
+async function findRoot() {
+  const found = await list(`name = 'Rollout GBA' and mimeType = '${FOLDER}' and trashed = false`);
+  found.sort((a, b) => ((b.appProperties || {}).rgba === 'root') - ((a.appProperties || {}).rgba === 'root'));
+  return found[0] || null;
+}
+async function loadAll() {
+  const kids = await children(S.root);
+  const pfs = kids.filter(f => f.mimeType === FOLDER && f.appProperties && f.appProperties.pid);
+  S.romsFolder = kids.find(f => f.mimeType === FOLDER && f.appProperties && f.appProperties.rgba === 'roms') || null;
+  S.profiles = await Promise.all(pfs.map(async folder => {
+    const files = await children(folder.id);
+    const pj = newest(files.filter(f => f.name === 'perfil.json'));
+    let data = null;
+    if (pj) try { data = JSON.parse(new TextDecoder().decode(await download(pj.id))); } catch (_) {}
+    if (!data) data = {id: folder.appProperties.pid, name: folder.name, color: argb(COLORS[0]), avatar: 'gato', updated: 0};
+    return {pid: folder.appProperties.pid, folder, file: pj, files, data};
+  }));
+  S.profiles.sort((a, b) => a.data.name.localeCompare(b.data.name, 'pt-BR'));
+  S.roms = S.romsFolder ? (await children(S.romsFolder.id)).filter(f => /\.(gba|gbc?)$/i.test(f.name)).sort((a, b) => a.name.localeCompare(b.name, 'pt-BR')) : [];
+}
+const newest = arr => arr.sort((a, b) => Date.parse(b.modifiedTime) - Date.parse(a.modifiedTime))[0] || null;
+
+async function start() {
+  try { const u = await (await api('https://openidconnect.googleapis.com/v1/userinfo')).json(); S.email = u.email || ''; } catch (_) {}
+  $('acct').textContent = S.email; $('logout').classList.remove('hide');
+  $('login').classList.add('hide'); $('app').classList.remove('hide');
+  $('profiles').replaceChildren(el('div', {class: 'dim'}, el('span', {class: 'spin'}), ' Lendo o Drive…'));
+  const root = await findRoot();
+  if (!root) {
+    $('profiles').replaceChildren(el('div', {class: 'empty'}, 'Ainda não existe a pasta Rollout GBA neste Drive. ',
+      el('br'), 'Conecte a nuvem na TV ou no celular (Configurações › Nuvem) com esta mesma conta, ou ',
+      el('button', {class: 'btn sm', onclick: async () => { try { S.root = (await createFolder('Rollout GBA', 'root', {rgba: 'root'})).id; await refresh(); } catch (e) { fail(e); } }}, 'crie a pasta agora'), '.'));
+    return;
+  }
+  S.root = root.id;
+  await refresh();
+}
+async function refresh() {
+  await loadAll();
+  renderProfiles(); renderSaveSelect(); renderSaves(); renderRoms();
+}
+
+/* ================== abas ================== */
+$('tabs').onclick = e => {
+  const b = e.target.closest('button'); if (!b) return;
+  document.querySelectorAll('#tabs button').forEach(x => x.classList.toggle('on', x === b));
+  for (const t of ['perfis', 'saves', 'jogos']) $('tab-' + t).classList.toggle('hide', t !== b.dataset.tab);
+};
+
+/* ================== avatares ================== */
+const SPR = {};
+fetch('avatars.txt').then(r => r.text()).then(txt => {
+  const lines = txt.split(/\r?\n/);
+  for (let i = 0; i < lines.length; i++) {
+    const l = lines[i];
+    if (!l.includes('|') || l.startsWith('#')) continue;
+    const [name, pal] = l.split('|');
+    const p = {k: '#18181C'};
+    pal.split(',').forEach(e => { const [k, v] = e.split('='); if (k && v) p[k] = '#' + v.trim(); });
+    SPR[name] = {pal: p, rows: lines.slice(i + 1, i + 17)};
+    i += 16;
+  }
+  if (S.profiles.length) renderProfiles();
+});
+const argb = ([r, g, b]) => ((0xFF << 24) | (r << 16) | (g << 8) | b) | 0;
+const rgbOf = c => { const u = c >>> 0; return [(u >> 16) & 255, (u >> 8) & 255, u & 255]; };
+const css = c => { const [r, g, b] = rgbOf(c); return `rgb(${r},${g},${b})`; };
+function avatar(name, color, size) {
+  const cv = el('canvas', {class: 'av', width: 20, height: 20});
+  cv.style.width = cv.style.height = size + 'px';
+  const x = cv.getContext('2d');
+  x.fillStyle = css(color); x.fillRect(0, 0, 20, 20);
+  const s = SPR[name];
+  if (s) s.rows.forEach((row, y) => [...row].forEach((ch, xx) => {
+    if (ch === '.') return;
+    x.fillStyle = s.pal[ch === 'e' ? 'k' : ch] || '#f0f'; x.fillRect(xx + 2, y + 2, 1, 1);
+  }));
+  return cv;
+}
+
+/* ================== perfis ================== */
+function renderProfiles() {
+  const box = $('profiles');
+  if (!S.profiles.length) {
+    box.replaceChildren(el('div', {class: 'empty', style: 'grid-column:1/-1'}, 'Nenhum perfil na nuvem ainda. Crie o primeiro.'));
+    return;
+  }
+  box.replaceChildren(...S.profiles.map(p => {
+    const games = gamesOf(p).length;
+    return el('div', {class: 'card prof'},
+      el('div', {class: 'who'}, avatar(p.data.avatar, p.data.color, 56),
+        el('div', {style: 'min-width:0'}, el('b', {}, p.data.name), el('div', {class: 'dim'}, games ? games + (games > 1 ? ' jogos com save' : ' jogo com save') : 'sem saves ainda'))),
+      el('div', {class: 'acts'},
+        el('button', {class: 'btn sm', onclick: () => editProfile(p)}, 'Editar'),
+        el('button', {class: 'btn sm', onclick: () => editSettings(p)}, 'Configurações'),
+        el('button', {class: 'btn sm', onclick: () => { $('saveProfile').value = p.pid; renderSaves(); document.querySelector('[data-tab=saves]').click(); }}, 'Saves'),
+        el('button', {class: 'btn sm ghost danger', onclick: () => deleteProfile(p)}, 'Apagar')));
+  }));
+}
+
+function modal(title, body, actions) {
+  const d = $('dlg');
+  d.replaceChildren(el('h2', {}, title), body, el('div', {class: 'foot'}, ...actions.map(([label, fn, cls]) =>
+    el('button', {class: 'btn ' + (cls || ''), onclick: async ev => {
+      if (!fn) return d.close();
+      ev.target.disabled = true;
+      try { if (await fn() !== false) d.close(); } catch (e) { fail(e); } finally { ev.target.disabled = false; }
+    }}, label))));
+  d.showModal();
+}
+
+function lookPicker(state) {
+  const avBox = el('div', {class: 'avpick'}), colBox = el('div', {class: 'colpick'});
+  const draw = () => {
+    avBox.replaceChildren(...AVATARS.map(a => el('button', {type: 'button', class: a === state.avatar ? 'on' : '', title: a, onclick: () => { state.avatar = a; draw(); }}, avatar(a, state.color, 52))));
+    colBox.replaceChildren(...COLORS.map(c => { const v = argb(c); return el('button', {type: 'button', class: v === state.color ? 'on' : '', style: `background:rgb(${c})`, 'aria-label': 'cor', onclick: () => { state.color = v; draw(); }}); }));
+  };
+  draw();
+  return el('div', {}, el('div', {class: 'dim'}, 'Avatar'), avBox, el('div', {class: 'dim', style: 'margin-bottom:8px'}, 'Cor de fundo'), colBox);
+}
+
+$('newProfile').onclick = () => {
+  const used = S.profiles.map(p => p.data.color);
+  const freeAv = AVATARS.filter(a => !S.profiles.some(p => p.data.avatar === a));
+  const st = {avatar: (freeAv.length ? freeAv : AVATARS)[Math.floor(Math.random() * (freeAv.length || AVATARS.length))],
+    color: argb(COLORS.find(c => !used.includes(argb(c))) || COLORS[0])};
+  const name = el('input', {type: 'text', maxlength: 16, placeholder: 'Nome', 'aria-label': 'Nome'});
+  modal('Novo perfil', el('div', {}, name, el('div', {style: 'height:14px'}), lookPicker(st)), [
+    ['Cancelar'],
+    ['Criar', async () => {
+      const n = name.value.trim(); if (!n) { name.focus(); return false; }
+      const pid = 'u' + Date.now();
+      const folder = await createFolder(n, S.root, {pid});
+      const data = {id: pid, name: n, color: st.color, avatar: st.avatar, updated: Date.now(), settings: {...DEFAULT_SETTINGS}};
+      await upload('perfil.json', folder.id, JSON.stringify(data), null);
+      toast(n + ' criado. Aparece nos aparelhos quando abrirem o app.');
+      await refresh();
+    }, 'main']]);
+  setTimeout(() => name.focus(), 50);
+};
+
+async function saveProfileData(p, data) {
+  data.updated = Date.now();
+  const f = await upload('perfil.json', p.folder.id, JSON.stringify(data), p.file ? p.file.id : null);
+  if (p.folder.name !== data.name) await patchMeta(p.folder.id, {name: data.name});
+  p.file = f; p.data = data;
+}
+
+function editProfile(p) {
+  const st = {avatar: p.data.avatar, color: p.data.color};
+  const name = el('input', {type: 'text', maxlength: 16, value: p.data.name, 'aria-label': 'Nome'});
+  modal('Editar perfil', el('div', {}, name, el('div', {style: 'height:14px'}), lookPicker(st)), [
+    ['Cancelar'],
+    ['Salvar', async () => {
+      const n = name.value.trim(); if (!n) { name.focus(); return false; }
+      await saveProfileData(p, {...p.data, name: n, avatar: st.avatar, color: st.color});
+      toast('Perfil salvo'); await refresh();
+    }, 'main']]);
+}
+
+function editSettings(p) {
+  const s = {...DEFAULT_SETTINGS, ...(p.data.settings || {})};
+  const sel = (key, opts) => { const e = el('select', {}, ...opts.map((o, i) => el('option', {value: i, selected: i === s[key]}, o))); e.onchange = () => s[key] = +e.value; return e; };
+  const sw = key => { const e = el('input', {type: 'checkbox', class: 'sw', checked: !!s[key]}); e.onchange = () => s[key] = e.checked; return e; };
+  const rows = [
+    ['Filtro de imagem', sel('filter', FILTERS)], ['Correção de cor do GBA', sw('colorFix')], ['Tamanho da imagem', sel('scale', SCALES)],
+    ['Rebobinar (L2 + ←)', sw('rewind')], ['Velocidade do acelerar', sel('speed', SPEEDS.map(x => x + '×'))], ['Turbo (△ e □)', sw('turbo')],
+    ['Salvar ao sair (auto state)', sw('autoState')], ['Vibração', sw('vibration')], ['Mostrar FPS', sw('showFps')],
+  ];
+  modal('Configurações · ' + p.data.name, el('div', {}, el('div', {class: 'set'}, ...rows.flatMap(([l, c]) => [el('label', {}, l), c])),
+    el('p', {class: 'note'}, 'O mapeamento de botões continua sendo feito no aparelho, com o controle na mão.')), [
+    ['Cancelar'],
+    ['Salvar', async () => { await saveProfileData(p, {...p.data, settings: {...(p.data.settings || {}), ...s}}); toast('Configurações salvas'); await refresh(); }, 'main']]);
+}
+
+function deleteProfile(p) {
+  modal('Apagar ' + p.data.name + '?', el('div', {},
+    el('p', {}, 'O perfil e os saves dele vão para a lixeira do Drive (dá para recuperar por 30 dias).'),
+    el('p', {class: 'dim'}, 'Nos aparelhos, o perfil some da lista e os saves vão para uma pasta de backup do app.')), [
+    ['Cancelar'],
+    ['Apagar', async () => { await trash(p.folder.id); toast(p.data.name + ' apagado'); await refresh(); }, 'main']]);
+}
+
+/* ================== saves ================== */
+function gameFilesOf(p, base) {
+  const m = {};
+  for (const f of p.files) {
+    if (!f.name.startsWith(base)) continue;
+    const rest = f.name.slice(base.length);
+    if (/^(\.sav|\.ss[0-4]|_slot[1-4]\.png|\.uso\.json)$/.test(rest)) { if (!m[f.name] || Date.parse(f.modifiedTime) > Date.parse(m[f.name].modifiedTime)) m[f.name] = f; }
+  }
+  return m;
+}
+function gamesOf(p) {
+  const set = new Set();
+  for (const f of p.files) {
+    const m = f.name.match(/^(.*)\.(sav|ss[0-4])$/);
+    if (m) set.add(m[1]);
+  }
+  return [...set].sort((a, b) => a.localeCompare(b, 'pt-BR'));
+}
+const romBase = n => n.replace(/\.[^.]+$/, '');
+
+function renderSaveSelect() {
+  const s = $('saveProfile'); const cur = s.value;
+  s.replaceChildren(...S.profiles.map(p => el('option', {value: p.pid}, p.data.name)));
+  if (cur && S.profiles.some(p => p.pid === cur)) s.value = cur;
+}
+$('saveProfile').onchange = () => renderSaves();
+
+const fmtDate = t => new Date(t).toLocaleString('pt-BR', {day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit'});
+const kb = n => n >= 1048576 ? (n / 1048576).toFixed(1) + ' MB' : Math.max(1, Math.round(n / 1024)) + ' KB';
+const thumbCache = new Map();
+async function thumb(f) {
+  if (thumbCache.has(f.id + f.modifiedTime)) return thumbCache.get(f.id + f.modifiedTime);
+  const u = URL.createObjectURL(new Blob([await download(f.id)], {type: 'image/png'}));
+  thumbCache.set(f.id + f.modifiedTime, u); return u;
+}
+
+function renderSaves() {
+  const box = $('saves');
+  const p = S.profiles.find(x => x.pid === $('saveProfile').value) || S.profiles[0];
+  if (!p) { box.replaceChildren(el('div', {class: 'empty'}, 'Crie um perfil primeiro.')); return; }
+  const games = [...new Set([...gamesOf(p), ...S.roms.map(r => romBase(r.name))])].sort((a, b) => a.localeCompare(b, 'pt-BR'));
+  if (!games.length) { box.replaceChildren(el('div', {class: 'empty'}, 'Nenhum jogo ainda. Envie ROMs na aba Jogos ou importe um save.'), importAnyBtn(p)); return; }
+  const rows = games.map(g => {
+    const fs = gameFilesOf(p, g);
+    const sav = fs[g + '.sav'];
+    const lock = fs[g + '.uso.json'];
+    const live = lock && Date.now() - Date.parse(lock.modifiedTime) < LOCK_MS;
+    const slots = el('div', {class: 'slots'});
+    for (let n = 1; n <= 4; n++) {
+      const st = fs[`${g}.ss${n}`], th = fs[`${g}_slot${n}.png`];
+      const box = el('div', {class: 'slot', title: st ? 'Slot ' + n + ' · ' + fmtDate(Date.parse(st.modifiedTime)) : 'Slot ' + n + ' vazio'}, st ? '' : String(n));
+      if (st && th) thumb(th).then(u => box.replaceChildren(el('img', {src: u, alt: 'Slot ' + n}))).catch(() => box.textContent = String(n));
+      else if (st) box.textContent = '●';
+      slots.append(box);
+    }
+    const hasRom = S.roms.some(r => romBase(r.name) === g);
+    return el('tr', {},
+      el('td', {}, el('b', {}, g), hasRom ? null : el('div', {class: 'dim', style: 'font-size:12px'}, 'sem ROM na biblioteca'),
+        live ? el('div', {}, el('span', {class: 'pill live'}, 'aberto agora em ' + ((lock.appProperties || {}).device || 'um aparelho'))) : null),
+      el('td', {}, sav ? el('div', {}, fmtDate(Date.parse(sav.modifiedTime)), el('div', {class: 'dim', style: 'font-size:12px'}, kb(+sav.size || 0) + ' · ' + ((sav.appProperties || {}).device || ''))) : el('span', {class: 'dim'}, '—')),
+      el('td', {class: 'opt'}, slots),
+      el('td', {style: 'text-align:right'}, el('div', {class: 'row', style: 'justify-content:flex-end;gap:6px'},
+        sav ? el('button', {class: 'btn sm', onclick: () => saveBlob(download(sav.id), g + '.sav')}, 'Baixar .sav') : null,
+        Object.keys(fs).some(k => !k.endsWith('.uso.json')) ? el('button', {class: 'btn sm', onclick: () => exportJson(p, g)}, '.json') : null,
+        el('button', {class: 'btn sm', onclick: () => importInto(p, g, live)}, 'Enviar save'),
+        sav ? el('button', {class: 'btn sm ghost', onclick: () => history(p, g, sav)}, 'Histórico') : null)));
+  });
+  box.replaceChildren(el('div', {class: 'tbl'}, el('table', {},
+    el('thead', {}, el('tr', {}, el('th', {}, 'Jogo'), el('th', {}, 'Save do jogo'), el('th', {class: 'opt'}, 'Slots'), el('th', {}))),
+    el('tbody', {}, ...rows))), importAnyBtn(p));
+}
+function importAnyBtn(p) {
+  return el('p', {}, el('button', {class: 'btn', onclick: () => importInto(p, null, false)}, 'Importar .json do GBA Lado a Lado'));
+}
+
+async function saveBlob(promise, name) {
+  try {
+    const data = await promise;
+    const a = el('a', {href: URL.createObjectURL(new Blob([data])), download: name});
+    document.body.append(a); a.click(); a.remove();
+  } catch (e) { fail(e); }
+}
+function b64(u8) { let s = ''; for (let i = 0; i < u8.length; i += 0x8000) s += String.fromCharCode.apply(null, u8.subarray(i, i + 0x8000)); return btoa(s); }
+function unb64(s) { const b = atob(s); const u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return u; }
+
+async function exportJson(p, g) {
+  const fs = gameFilesOf(p, g); const files = {};
+  for (const [name, f] of Object.entries(fs)) if (!name.endsWith('.uso.json')) files[name] = b64(await download(f.id));
+  saveBlob(Promise.resolve(new TextEncoder().encode(JSON.stringify({format: FORMAT, version: 1, game: g, files}))), `${g} - saves ${p.data.name}.json`);
+}
+
+function pickFile(accept) {
+  return new Promise(res => {
+    const i = $('pick'); i.value = ''; i.accept = accept;
+    i.onchange = () => res(i.files[0] || null); i.click();
+  });
+}
+
+/** Envia um .sav/.srm ou um .json (do GBA Lado a Lado ou exportado aqui) para o perfil. */
+async function importInto(p, game, live) {
+  const f = await pickFile('.sav,.srm,.json');
+  if (!f) return;
+  const data = new Uint8Array(await f.arrayBuffer());
+  let files = {}, target = game;
+  if (/\.json$/i.test(f.name)) {
+    let j; try { j = JSON.parse(new TextDecoder().decode(data)); } catch (_) {}
+    if (!j || j.format !== FORMAT || !j.files) return toast('Esse .json não é um arquivo de saves do GBA Lado a Lado / Rollout GBA', true);
+    if (!target) target = await chooseGame(j.game);
+    if (!target) return;
+    for (const [name, v] of Object.entries(j.files)) {
+      if (name.includes('/') || !name.startsWith(j.game)) continue;
+      const nn = target + name.slice(j.game.length);
+      if (/^(\.sav|\.ss[0-4]|_slot[1-4]\.png)$/.test(nn.slice(target.length))) files[nn] = unb64(v);
+    }
+  } else {
+    if (!target) target = await chooseGame(romBase(f.name));
+    if (!target) return;
+    files[target + '.sav'] = data;
+  }
+  if (!Object.keys(files).length) return toast('Nada para importar nesse arquivo', true);
+  const names = Object.keys(files);
+  const go = async () => {
+    const existing = gameFilesOf(p, target);
+    for (const n of names) await upload(n, p.folder.id, files[n], existing[n] ? existing[n].id : null);
+    toast(`Save de ${p.data.name} enviado para "${target}"`);
+    await refresh();
+  };
+  modal('Enviar save para ' + p.data.name, el('div', {},
+    el('p', {}, `Jogo: `, el('b', {}, target)),
+    el('p', {class: 'dim'}, names.length > 1 ? `${names.length} arquivos (save do jogo, slots e fotos).` : 'Save do jogo (.sav).'),
+    Object.keys(gameFilesOf(p, target)).length ? el('p', {}, 'Os arquivos atuais desse jogo serão trocados. As versões antigas continuam no histórico.') : null,
+    live ? el('p', {style: 'color:var(--warn)'}, 'Esse jogo está aberto agora em um aparelho. Saia do jogo lá antes, senão ele vai perguntar qual versão manter.') : null), [
+    ['Cancelar'], ['Enviar', go, 'main']]);
+}
+
+function chooseGame(suggest) {
+  return new Promise(res => {
+    const opts = [...new Set([...S.roms.map(r => romBase(r.name)), ...S.profiles.flatMap(gamesOf)])].sort((a, b) => a.localeCompare(b, 'pt-BR'));
+    if (!opts.length) { toast('Envie a ROM do jogo na aba Jogos antes', true); return res(null); }
+    const s = el('select', {style: 'width:100%'}, ...opts.map(o => el('option', {value: o, selected: o === suggest}, o)));
+    let picked = null;
+    modal('De qual jogo é esse save?', el('div', {}, s, el('p', {class: 'note'}, 'O nome tem que ser igual ao da ROM para o aparelho achar o save.')), [
+      ['Cancelar'], ['Continuar', () => { picked = s.value; }, 'main']]);
+    // Só segue depois que a janela fechou, para a próxima poder abrir
+    $('dlg').addEventListener('close', () => res(picked), {once: true});
+  });
+}
+
+async function history(p, g, sav) {
+  const d = $('dlg');
+  modal('Histórico · ' + g, el('div', {}, el('span', {class: 'spin'}), ' Lendo versões…'), [['Fechar']]);
+  const setBody = b => d.children[1].replaceWith(b);
+  try {
+    const j = await (await api(`${API}/files/${sav.id}/revisions?fields=revisions(id,modifiedTime,size)&pageSize=200`)).json();
+    const revs = (j.revisions || []).reverse();
+    const get = r => api(`${API}/files/${sav.id}/revisions/${r.id}?alt=media`).then(x => x.arrayBuffer());
+    const ul = el('ul', {class: 'list'}, ...revs.map((r, i) => el('li', {},
+      el('span', {}, fmtDate(Date.parse(r.modifiedTime)), ' ', el('span', {class: 'dim'}, kb(+r.size || 0)), i === 0 ? el('span', {class: 'pill', style: 'margin-left:8px'}, 'atual') : null),
+      el('span', {class: 'row', style: 'gap:6px'},
+        el('button', {class: 'btn sm', onclick: () => saveBlob(get(r), `${g} ${fmtDate(Date.parse(r.modifiedTime)).replace(/[/:, ]+/g, '-')}.sav`)}, 'Baixar'),
+        i === 0 ? null : el('button', {class: 'btn sm', onclick: async ev => {
+          ev.target.disabled = true;
+          try {
+            await upload(g + '.sav', p.folder.id, await get(r), sav.id);
+            d.close(); toast('Versão de ' + fmtDate(Date.parse(r.modifiedTime)) + ' restaurada'); await refresh();
+          } catch (e) { fail(e); ev.target.disabled = false; }
+        }}, 'Restaurar')))));
+    setBody(el('div', {}, revs.length ? ul : el('p', {class: 'dim'}, 'Sem versões antigas.'),
+      el('p', {class: 'note'}, 'O Drive guarda as versões antigas por cerca de 30 dias. Restaurar cria uma versão nova; a atual continua no histórico.')));
+  } catch (e) { fail(e); d.close(); }
+}
+
+/* ================== jogos ================== */
+function renderRoms() {
+  const box = $('roms');
+  if (!S.roms.length) { box.replaceChildren(el('div', {class: 'empty'}, 'Nenhum jogo na nuvem ainda.')); return; }
+  box.replaceChildren(el('div', {class: 'tbl'}, el('table', {},
+    el('thead', {}, el('tr', {}, el('th', {}, 'Jogo'), el('th', {class: 'opt'}, 'Tamanho'), el('th', {class: 'opt'}, 'Enviado'), el('th', {}))),
+    el('tbody', {}, ...S.roms.map(r => el('tr', {},
+      el('td', {}, el('b', {}, romBase(r.name)), el('div', {class: 'dim', style: 'font-size:12px'}, r.name)),
+      el('td', {class: 'opt'}, kb(+r.size || 0)),
+      el('td', {class: 'opt'}, fmtDate(Date.parse(r.modifiedTime)), el('div', {class: 'dim', style: 'font-size:12px'}, (r.appProperties || {}).device || '')),
+      el('td', {style: 'text-align:right'}, el('button', {class: 'btn sm ghost danger', onclick: () => deleteRom(r)}, 'Apagar'))))))));
+}
+
+async function romsFolderId() {
+  if (S.romsFolder) return S.romsFolder.id;
+  S.romsFolder = await createFolder('ROMs', S.root, {rgba: 'roms'});
+  return S.romsFolder.id;
+}
+
+async function sendRoms(fileList) {
+  const files = [...fileList].filter(f => /\.(gba|gbc?)$/i.test(f.name));
+  if (!files.length) return toast('Use arquivos .gba, .gb ou .gbc', true);
+  if (!S.root) return toast('Entre primeiro', true);
+  const drop = $('drop'); let ok = 0;
+  try {
+    const folder = await romsFolderId();
+    for (const [i, f] of files.entries()) {
+      if (S.roms.some(r => r.name === f.name)) { toast(f.name + ' já está na biblioteca'); continue; }
+      drop.replaceChildren(el('span', {class: 'spin'}), ` Enviando ${f.name} (${i + 1} de ${files.length})…`);
+      await upload(f.name, folder, f, null);
+      ok++;
+    }
+    if (ok) toast(ok + (ok > 1 ? ' jogos enviados' : ' jogo enviado') + '. Os aparelhos baixam ao abrir o app.');
+  } catch (e) { fail(e); }
+  drop.textContent = 'Arraste as ROMs aqui (.gba, .gb, .gbc)';
+  await refresh().catch(fail);
+}
+$('romFiles').onchange = e => { sendRoms(e.target.files); e.target.value = ''; };
+const drop = $('drop');
+drop.ondragover = e => { e.preventDefault(); drop.classList.add('on'); };
+drop.ondragleave = () => drop.classList.remove('on');
+drop.ondrop = e => { e.preventDefault(); drop.classList.remove('on'); sendRoms(e.dataTransfer.files); };
+
+function deleteRom(r) {
+  modal('Apagar ' + romBase(r.name) + '?', el('div', {},
+    el('p', {}, 'A ROM vai para a lixeira do Drive e some da TV e do celular na próxima vez que abrirem o app.'),
+    el('p', {class: 'dim'}, 'Os saves dos perfis continuam guardados. Se a ROM voltar com o mesmo nome, eles voltam junto.')), [
+    ['Cancelar'], ['Apagar', async () => { await trash(r.id); toast('Jogo apagado'); await refresh(); }, 'main']]);
+}
+</script>
+<script src="https://accounts.google.com/gsi/client" async onload="initGsi()"></script>
+</body>
